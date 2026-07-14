@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2021 CKD-EPI eGFR Calculator</title>
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f5f5;
+    margin:20px;
+}
+.container{
+    max-width:450px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+h2{text-align:center;}
+label{
+    display:block;
+    margin-top:12px;
+    font-weight:bold;
+}
+input,select,button{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+    box-sizing:border-box;
+}
+button{
+    margin-top:20px;
+    background:#007BFF;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover{
+    background:#0056b3;
+}
+.result{
+    margin-top:20px;
+    padding:15px;
+    background:#eef;
+    border-radius:5px;
+    font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>2021 CKD-EPI eGFR Calculator</h2>
+
+<label>Age (years)</label>
+<input type="number" id="age">
+
+<label>Sex</label>
+<select id="sex">
+<option value="female">Female</option>
+<option value="male">Male</option>
+</select>
+
+<label>Serum Creatinine (mg/dL)</label>
+<input type="number" id="scr" step="0.01">
+
+<button onclick="calculate()">Calculate eGFR</button>
+
+<div class="result" id="output"></div>
+
+</div>
+
+<script>
+function calculate(){
+
+let age=parseFloat(document.getElementById("age").value);
+let scr=parseFloat(document.getElementById("scr").value);
+let sex=document.getElementById("sex").value;
+
+if(isNaN(age)||isNaN(scr)){
+document.getElementById("output").innerHTML="Please enter all values.";
+return;
+}
+
+let kappa, alpha, femaleFactor;
+
+if(sex==="female"){
+kappa=0.7;
+alpha=-0.241;
+femaleFactor=1.012;
+}else{
+kappa=0.9;
+alpha=-0.302;
+femaleFactor=1;
+}
+
+let minPart=Math.min(scr/kappa,1);
+let maxPart=Math.max(scr/kappa,1);
+
+let egfr=
+142*
+Math.pow(minPart,alpha)*
+Math.pow(maxPart,-1.200)*
+Math.pow(0.9938,age)*
+femaleFactor;
+
+egfr=egfr.toFixed(1);
+
+let stage="";
+
+if(egfr>=90) stage="G1 (Normal or High)";
+else if(egfr>=60) stage="G2 (Mildly Decreased)";
+else if(egfr>=45) stage="G3a (Mild-Moderate)";
+else if(egfr>=30) stage="G3b (Moderate-Severe)";
+else if(egfr>=15) stage="G4 (Severely Decreased)";
+else stage="G5 (Kidney Failure)";
+
+document.getElementById("output").innerHTML=
+"<b>eGFR:</b> "+egfr+" mL/min/1.73m²<br><br><b>CKD Stage:</b> "+stage;
+
+}
+</script>
+
+</body>
+</html>
